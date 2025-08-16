@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+  </head>
+  <body>
+   <style>
+        *{
+            padding: 0px;
+            margin: 0px;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .container{
+            width: 100%;
+        }
+        .container h3{
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .container div{
+            margin: 0px 15px;
+        }
+        .container div input,.container div textarea{
+            width: 100%;
+            outline: none;
+            border: 1px solid #000;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        button{
+            margin-left: 15px;
+            padding: 10px 20px;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            color: #fff;
+            background-color: #28a745;
+        }
+        button:hover{
+            opacity: 0.5;
+            cursor: pointer;
+        }
+        h2{
+            color: red;
+        }
+    </style>
+    <form id="form_infor" onsubmit="SendMail(this)" class="container">
+        <h2>Gửi Mail</h2>
+        <div>
+            <h3>Tiêu đề Mail</h3>
+            <input type="text" placeholder="Tiêu đề" name="title">
+        </div>
+         <div>
+            <h3>Thư mục tập tin đính kèm</h3>
+            <input type="text" placeholder="Tập tin đính kèm" name="attach">
+        </div>
+        <button style="margin-top:10px" onclick="formSubmit()" type="submit">Send</button>
+    </form>
+    <script type="text/javascript">
+        function formSubmit(e) {
+            google.script.run.SendMail(document.forms[0]);
+        }
+    </script>
+  </body>
+</html>
