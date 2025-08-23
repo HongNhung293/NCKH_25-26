@@ -10,7 +10,12 @@ function onOpen() {
   .addSeparator()
   .addSubMenu(ui.createMenu('📁Create Folder')
   .addItem('🆕New folder with structure','crtGdriveFolder')
-  .addItem('⚙️Settings permision','runpermission'))
+  .addItem('⚙️Settings permision','runpermission')
+  .addItem('📊Create Folder Sheet','createFolderSheet'))
+  .addSeparator()
+  .addSubMenu(ui.createMenu('🔐Permission')
+  .addItem('📝Create Permission Sheet','createPermissionSheet')
+  .addItem('🔄Update Permissions','updatePermissions'))
   .addSeparator()
   .addItem('📃Detail Folder','runnerReadFolder')
   .addItem('📑Copy Folder','copyfolder')
@@ -21,7 +26,7 @@ function onOpen() {
   .addItem('✅Attendence','viDu'))
   .addSeparator()
   .addSubMenu(ui.createMenu('📏Rules')
-  .addItem('🆕Tạo','createRulesColumns'))
+  .addItem('🆕CREATE RULES','createRulesColumns'))
   .addToUi();
   
 }
@@ -717,86 +722,6 @@ function runnerReadFolder()
   readFolderandSubfolder(root,"Root",folderArray);
   
   //sheet.appendRow(folderArray);
-}
-
-//Hàm tạo cột Rules dựa trên số lượng file
-function createRulesColumns() {
-  const ui = SpreadsheetApp.getUi();
-  
-  try {
-    // Kiểm tra xem có sheet Rules không
-    let rulesSheet = null;
-    const sheets = SpreadsheetApp.getActiveSpreadsheet().getSheets();
-    
-    for (let i = 0; i < sheets.length; i++) {
-      if (sheets[i].getName() === 'Rules') {
-        rulesSheet = sheets[i];
-        break;
-      }
-    }
-    
-    // Nếu không có sheet Rules thì tạo mới với 3 cột trống
-    if (rulesSheet === null) {
-      rulesSheet = SpreadsheetApp.getActiveSpreadsheet().insertSheet('Rules');
-      // Tạo header cho sheet Rules
-      rulesSheet.getRange(1, 1, 1, 3).setValues([['TÊN BÀI TẬP', 'TÊN BÀI TẬP CON', 'SỐ LƯỢNG FILE']]);
-      rulesSheet.getRange(1, 1, 1, 3).setFontWeight('bold');
-      rulesSheet.getRange(1, 1, 1, 3).setBackground('#d4e6f1');
-      rulesSheet.autoResizeColumns(1, 3);
-      ui.alert('Đã tạo sheet Rules mới với 3 cột cơ bản. Vui lòng nhập dữ liệu và chạy lại để tạo các cột chi tiết.');
-      return;
-    }
-    
-    // Nếu có sheet Rules rồi, kiểm tra dữ liệu
-    const lastRow = rulesSheet.getLastRow();
-    if (lastRow < 2) {
-      ui.alert('Vui lòng nhập dữ liệu vào sheet Rules trước khi tạo cột.');
-      return;
-    }
-    
-    // Tìm giá trị lớn nhất trong cột "SỐ LƯỢNG FILE" (cột 3)
-    let maxSoLuongFile = 0;
-    for (let row = 2; row <= lastRow; row++) {
-      const soLuongFile = rulesSheet.getRange(row, 3).getValue();
-      if (soLuongFile && soLuongFile > maxSoLuongFile) {
-        maxSoLuongFile = soLuongFile;
-      }
-    }
-    
-    if (maxSoLuongFile === 0) {
-      ui.alert('Không tìm thấy số lượng file hợp lệ trong cột SỐ LƯỢNG FILE.');
-      return;
-    }
-    
-    // Xóa các cột cũ nếu có (từ cột D trở đi)
-    const maxCols = rulesSheet.getMaxColumns();
-    if (maxCols > 3) {
-      rulesSheet.deleteColumns(4, maxCols - 3);
-    }
-    
-    // Tạo maxSoLuongFile * 3 cột
-    let currentCol = 4; // Bắt đầu từ cột D (sau SỐ LƯỢNG FILE)
-    for (let i = 1; i <= maxSoLuongFile; i++) {
-      // Tạo header cho 3 cột: LOẠI FILE, YÊU CẦU, HẠN NỘP
-      rulesSheet.getRange(1, currentCol).setValue(`LOẠI FILE ${i}`);
-      rulesSheet.getRange(1, currentCol + 1).setValue(`YÊU CẦU ${i}`);
-      rulesSheet.getRange(1, currentCol + 2).setValue(`HẠN NỘP ${i}`);
-      
-      // Format header
-      rulesSheet.getRange(1, currentCol, 1, 3).setFontWeight('bold');
-      rulesSheet.getRange(1, currentCol, 1, 3).setBackground('#e6f3ff');
-      
-      currentCol += 3;
-    }
-    
-    // Auto resize columns
-    rulesSheet.autoResizeColumns(1, rulesSheet.getMaxColumns());
-    
-    ui.alert(`Đã tạo thành công ${maxSoLuongFile * 3} cột cho sheet Rules (dựa trên giá trị lớn nhất ${maxSoLuongFile} trong cột SỐ LƯỢNG FILE)!`);
-    
-  } catch (error) {
-    ui.alert('Có lỗi xảy ra: ' + error.toString());
-  }
 }
 
 
